@@ -20,13 +20,27 @@ SNS_CLIENT = boto3.client("sns", region_name=os.environ.get("AWS_REGION", "us-we
 SQS_CLIENT = boto3.client("sqs", region_name=os.environ.get("AWS_REGION", "us-west-2"))
 
 
+_DB_SECRET = None
+
+
+def get_db_secret():
+    """Ambil kredensial DB dari AWS Secrets Manager (di-cache per container)."""
+    global _DB_SECRET
+    if _DB_SECRET is None:
+        client = boto3.client("secretsmanager", region_name=os.environ.get("AWS_REGION", "us-west-2"))
+        resp = client.get_secret_value(SecretId="devops/rds-credentials")
+        _DB_SECRET = json.loads(resp["SecretString"])
+    return _DB_SECRET
+
+
 def get_db_connection():
     """Create a database connection using environment variables."""
-    host = os.environ.get("DB_HOST", "localhost")
-    port = os.environ.get("DB_PORT", "5432")
-    dbname = os.environ.get("DB_NAME", "devopsdb")
-    user = os.environ.get("DB_USER", "devopsadmin")
-    password = os.environ.get("DB_PASSWORD", "password")
+    secret = get_db_secret()
+    host = secret["host"]
+    port = secret.get("port", 5432)
+    dbname = secret.get("dbname", "devopsdb")
+    user = secret["username"]
+    password = secret["password"]
 
     conn = psycopg2.connect(
         host=host,
