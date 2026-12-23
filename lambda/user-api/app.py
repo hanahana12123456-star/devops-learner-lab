@@ -12,6 +12,7 @@ against RDS without needing SSH/SSM access to a runner instance.
 
 import json
 import logging
+import boto3
 import os
 import uuid
 
@@ -37,13 +38,27 @@ def get_cognito_claims(event):
         return {}
 
 
+_DB_SECRET = None
+
+
+def get_db_secret():
+    """Ambil kredensial DB dari AWS Secrets Manager (di-cache per container)."""
+    global _DB_SECRET
+    if _DB_SECRET is None:
+        client = boto3.client("secretsmanager", region_name=os.environ.get("AWS_REGION", "us-west-2"))
+        resp = client.get_secret_value(SecretId="devops/rds-credentials")
+        _DB_SECRET = json.loads(resp["SecretString"])
+    return _DB_SECRET
+
+
 def get_db_connection():
-    """Create a database connection using environment variables or Secrets Manager."""
-    host = os.environ.get("DB_HOST", "localhost")
-    port = os.environ.get("DB_PORT", "5432")
-    dbname = os.environ.get("DB_NAME", "devopsdb")
-    user = os.environ.get("DB_USER", os.environ.get("DB_USERNAME", "devopsadmin"))
-    password = os.environ.get("DB_PASSWORD", "password")
+    """Create a database connection using credentials from AWS Secrets Manager."""
+    secret = get_db_secret()
+    host = secret["host"]
+    port = secret.get("port", 5432)
+    dbname = secret.get("dbname", "devopsdb")
+    user = secret["username"]
+    password = secret["password"]
     sslmode = os.environ.get("DB_SSLMODE", "prefer")
 
     conn = psycopg2.connect(
