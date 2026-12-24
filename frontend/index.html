@@ -270,7 +270,7 @@
         // ==================== Cognito Auth ====================
         // Injected by deploy.sh at deploy time
         const COGNITO_DOMAIN = window.COGNITO_DOMAIN || "devops-auth.auth.us-west-2.amazoncognito.com";
-        const COGNITO_CLIENT_ID = window.COGNITO_CLIENT_ID || "c4i2ucnvpssvrof4ga5gth44o";
+        const COGNITO_CLIENT_ID = window.COGNITO_CLIENT_ID || "7dp2ev58juvlmmjr4ksfckh9co";
         const COGNITO_REDIRECT_URI = window.COGNITO_REDIRECT_URI || window.location.origin + window.location.pathname;
 
         function getCognitoToken() {
@@ -358,8 +358,8 @@
         // live API/WebSocket, even if a browser has a stale URL cached from a
         // previous deployment (e.g. after the API Gateway was recreated with a new
         // API ID). Manual overrides via the config bar still persist to localStorage.
-        let API_BASE = window.API_BASE_URL || localStorage.getItem('technodev_api_url') || '';
-        let WS_URL = window.WS_ENDPOINT_URL || localStorage.getItem('technodev_ws_url') || '';
+        let API_BASE = window.API_BASE_URL || localStorage.getItem('technodev_api_url') || 'https://ctpfwlt2ch.execute-api.us-west-2.amazonaws.com/prod';
+        let WS_URL = window.WS_ENDPOINT_URL || localStorage.getItem('technodev_ws_url') || 'wss://a4qoyq30n5.execute-api.us-west-2.amazonaws.com/prod';
         if (window.API_BASE_URL) localStorage.setItem('technodev_api_url', window.API_BASE_URL);
         if (window.WS_ENDPOINT_URL) localStorage.setItem('technodev_ws_url', window.WS_ENDPOINT_URL);
         let ws = null;
